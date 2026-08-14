@@ -1,4 +1,4 @@
-from flask import Flask, jsonify 
+from flask import Flask, jsonify, request 
 from Models import db, Prueba
 
 app = Flask(__name__)
@@ -27,8 +27,43 @@ def getPrueba():
     except Exception as e:
         print("[SERVER]: Error", e)
         return jsonify({"mge": "Ha ocurrido un error"}), 500
-    return "<h1> Obtener </h1>"
     
+
+@app.route("/api/numero", methods=["GET"])
+def getPruebaByName():
+    try:
+        expedientesNumero = request.args["numero"]
+            
+        numero = Prueba.query.filter_by(numero=expedientesNumero).first() 
+        if not numero:
+            return jsonify({"msg": "Este expediente no existe"}), 200
+        else:
+            return jsonify(numero.serialize()), 200
+    
+    except Exception as e:
+        print("[SERVER]: Error", e)
+        return jsonify({"mge": "Ha ocurrido un error"}), 500   
+
+@app.route("/api/findprueba", methods=["GET"])
+def getPruebaa():
+    try:
+        fields={}
+        if "numero" in request.args:
+            fields["numero"] = request.args["numero"]
+        if "caratula" in request.args:
+                    fields["caratula"] = request.args["caratula"]
+        if "indice" in request.args:
+                    fields["indice"] = request.args["indice"]
+        
+        numero = Prueba.query.filter_by(**fields).first() # empaquetamos el diccionario y lo pasamos **fields 
+        if not numero:
+            return jsonify({"msg": "Este expediente no existe"}), 200
+        else:
+            return jsonify(numero.serialize()), 200
+    
+    except Exception as e:
+        print("[SERVER]: Error", e)
+        return jsonify({"mge": "Ha ocurrido un error"}), 500   
 
 
 if __name__ == "__main__":
